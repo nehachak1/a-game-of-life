@@ -1,42 +1,59 @@
-# Game of Life
+# RISC-V Game of Life
 
-A simplified version of John Conway's [Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life), implemented in assembly language for the EPFL CS-200 lab. The game runs on the Gecko5 board with a multicycle RISC-V processor.
+> Conway's Game of Life in RISC-V assembly, played with buttons and LEDs on a simulated Gecko5 board.
 
-## How to Play
+![Button layout](docs/buttons.jpeg)
 
-The game follows standard Game of Life rules:
-- Underpopulation: A living cell dies if it has fewer than two live neighbors.
-- Overpopulation: A living cell dies if it has more than three live neighbors.
-- Reproduction: A dead cell becomes alive if it has exactly three live neighbors.
-- Stasis: A living cell remains alive if it has two or three live neighbors.
+## Overview
 
-#### Game Controls
+This is a simplified version of [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) that runs on a multicycle RISC-V processor. Each cell follows four rules:
 
-| Button  | Action |
-|---------|--------|
-| **jc**  | Cycle through predefined seeds |
-| **jr**  | Start the game |
-| **b0-b2** | Set game step count (Hex format) |
-| **jt**  | Generate a new random seed |
-| **jb**  | Reset the game |
+- **Underpopulation:** a live cell with fewer than two live neighbours dies
+- **Overpopulation:** a live cell with more than three live neighbours dies
+- **Reproduction:** a dead cell with exactly three live neighbours becomes alive
+- **Stasis:** a live cell with two or three live neighbours survives
 
-You can also find a tag for each button in `docs/buttons.jpeg`.
+## Features
 
+- Predefined and random starting seeds
+- Adjustable speed and number of steps
+- Pause and reset
+- Walls defined by masks
+- Output on LEDs and a seven-segment display
+
+| Button | Action |
+|---|---|
+| **jc** | Cycle through the predefined seeds |
+| **jr** | Start the game |
+| **b0–b2** | Set the number of steps (hexadecimal) |
+| **jt** | Generate a random seed |
+| **jb** | Reset the game |
+
+## Tech Stack
+
+RISC-V assembly (RV32I), GNU RISC-V toolchain, Make
 
 ## How to Run
 
-The simulation uses Verilator, an open-source SystemVerilog simulator.
-To install it, run:
+The `Makefile` expects the RISC-V GNU toolchain in `/opt/riscv/bin`. To assemble the game:
 
-```sh
-sudo apt install verilator  # For Ubuntu/Linux
-brew install verilator      # For macOS
+```bash
+git clone https://github.com/nehachak1/a-game-of-life.git
+cd a-game-of-life
+make assembly_gol
 ```
 
-Once Verilator is installed, compile the Verilog code with the following command:
+This creates `out/gol` and `out/gol.bin`. To play it, load the program in the Gecko5 simulator, a VS Code extension provided by the course. The processor's Verilog files are not in this repository.
 
+## Project Structure
+
+```text
+├── gol.s       the game
+├── mmio.ld     linker script with the memory map
+├── Makefile
+└── docs/       button layout and course documents
 ```
-verilator --binary --trace -Wno-fatal --top-module tb_controller -o Vtb_controller testbench/tb_controller.v verilog/controller.v
-````
 
-This should generate the Vtb_controller binary.
+## Course Context
+
+Built for **CS-200 Computer Architecture** at EPFL.
